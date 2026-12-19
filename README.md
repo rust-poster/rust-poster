@@ -37,7 +37,7 @@ A series of 15 large-format posters (72 × 48 in, landscape) summarizing the Rus
 | Path | Contents |
 |------|----------|
 | `rust-posters-all-sheets.pdf` | All sheets in one PDF |
-| `rust-posters-pdf/` | One PDF per sheet, plus a copy of the combined PDF |
+| `rust-posters-pdf/` | One PDF per sheet |
 | `rust-posters-svg/` | One SVG per sheet, plus the fonts they use |
 | `rust-posters-png/` | One PNG per sheet |
 | `preview-sheet-01.png` | The preview image above |
