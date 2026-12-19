@@ -3,13 +3,14 @@ from .common import *
 chan = DIAGRAM(
     250,
     nodes={
-        "p1": dict(x=.01, y=.04, w=.2, h=.26, style="tint", label="Sender<T>\nthread A"),
-        "p2": dict(x=.01, y=.37, w=.2, h=.26, style="tint", label="Sender<T>\nthread B (clone)"),
-        "p3": dict(x=.01, y=.70, w=.2, h=.26, style="tint", label="SyncSender<T>\nbounded"),
-        "q": dict(x=.36, y=.30, w=.3, h=.40, style="dark", label="channel queue\nFIFO, unbounded or bounded(n)"),
-        "c": dict(x=.80, y=.30, w=.19, h=.40, style="accent", label="Receiver<T>\nrecv · iter"),
+        "p1": dict(x=.01, y=.04, w=.25, h=.26, style="tint", label="Sender<T>\nthread A"),
+        "p2": dict(x=.01, y=.37, w=.25, h=.26, style="tint", label="Sender<T>\nthread B (clone)"),
+        "p3": dict(x=.01, y=.70, w=.25, h=.26, style="tint", label="SyncSender<T>\nbounded"),
+        "q": dict(x=.40, y=.28, w=.26, h=.44, style="dark", label="channel queue\nFIFO, unbounded\nor bounded(n)"),
+        "c": dict(x=.78, y=.30, w=.21, h=.40, style="accent", label="Receiver<T>\nrecv · iter"),
     },
-    edges=[("p1", "q", "send"), ("p2", "q", "send"), ("p3", "q", "send"), ("q", "c", "recv")],
+    edges=[("p1", "q", "send", {"end": (0, .2), "side": 1}), ("p2", "q", "send", {"at": (.31, .435)}),
+           ("p3", "q", "send", {"end": (0, .8), "side": -1}), ("q", "c", "recv")],
 )
 
 POSTER = Poster(

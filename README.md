@@ -4,7 +4,7 @@ A series of 15 large-format posters (72 × 48 in, landscape) summarizing the Rus
 
 [![Sheet 01: Rust at a Glance](preview-sheet-01.png)](rust-posters-pdf/pdf/rust-poster-01-overview.pdf)
 
-**[Download all 15 sheets as one PDF](rust-posters-all-sheets.pdf)** (1.4 MB)
+**[Download all 15 sheets as one PDF](rust-posters-all-sheets.pdf)** (1.5 MB)
 
 ## The posters
 

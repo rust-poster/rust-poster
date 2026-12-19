@@ -4,9 +4,9 @@ io_map = DIAGRAM(
     400,
     nodes={
         "read": dict(x=.01, y=.02, w=.22, h=.22, style="accent", label="Read\nread · read_to_end"),
-        "bufread": dict(x=.01, y=.40, w=.22, h=.22, style="accent", label="BufRead\nlines · read_line"),
-        "write": dict(x=.77, y=.02, w=.22, h=.22, style="accent", label="Write\nwrite_all · flush"),
-        "seek": dict(x=.77, y=.40, w=.22, h=.22, style="accent", label="Seek\nseek · rewind"),
+        "bufread": dict(x=.05, y=.40, w=.18, h=.22, style="accent", label="BufRead\nlines · read_line"),
+        "write": dict(x=.77, y=.40, w=.22, h=.22, style="accent", label="Write\nwrite_all · flush"),
+        "seek": dict(x=.77, y=.02, w=.22, h=.22, style="accent", label="Seek\nseek · rewind"),
         "file": dict(x=.36, y=.02, w=.28, h=.22, style="dark", label="File · TcpStream\nUnixStream · Cursor<Vec<u8>>"),
         "bufr": dict(x=.30, y=.40, w=.18, h=.22, style="tint", label="BufReader<R>\nStdinLock"),
         "bufw": dict(x=.52, y=.40, w=.18, h=.22, style="tint", label="BufWriter<W>\nLineWriter<W>"),
@@ -14,8 +14,10 @@ io_map = DIAGRAM(
         "vec": dict(x=.69, y=.78, w=.30, h=.2, style="outline", label="Vec<u8> · Stdout · Stderr\nSink · &mut [u8]"),
         "copy": dict(x=.36, y=.78, w=.28, h=.2, style="muted", label="io::copy(&mut r, &mut w)"),
     },
-    edges=[("file", "read", "impl"), ("file", "write", "impl"), ("bufr", "bufread", "impl"),
-           ("bufw", "write", "impl"), ("slice", "read", None, {"dashed": True}), ("vec", "write", None, {"dashed": True}),
+    edges=[("file", "read", "impl"), ("file", "write", "impl", {"start": (1, .8), "end": (0, .2)}),
+           ("bufr", "bufread", "impl"), ("bufw", "write", "impl"),
+           ("slice", "read", None, {"dashed": True, "start": (.05, 0), "end": (.068, 1)}),
+           ("vec", "write", None, {"dashed": True, "start": (.633, 0), "end": (.5, 1)}),
            ("file", "seek", None, {"dashed": True})],
 )
 

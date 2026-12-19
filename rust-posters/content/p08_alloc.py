@@ -15,7 +15,7 @@ layouts = DIAGRAM(
         "dp": dict(x=.60, y=.83, w=.12, h=.11, style="dark", label="data", mono=True),
         "dv": dict(x=.72, y=.83, w=.12, h=.11, style="dark", label="vtable", mono=True),
     },
-    edges=[("b", "bh"), ("vp", "vh"), ("rp", "rh"), ("rp2", "rh")],
+    edges=[("b", "bh"), ("vp", "vh", None, {"start": (.5, 1), "end": (.5, 1), "via": [(.07, .47), (.74, .47)]}), ("rp", "rh"), ("rp2", "rh")],
     labels=[(.01, .055, "Box<T>: 8 bytes → one heap value", {"font": "mono-b", "color": "#231f1c"}),
             (.01, .285, "Vec<T> / String: 24 bytes (ptr, capacity, length)", {"font": "mono-b", "color": "#231f1c"}),
             (.01, .535, "Rc<T> / Arc<T>: 8 bytes each; counts live with the value", {"font": "mono-b", "color": "#231f1c"}),
@@ -31,9 +31,9 @@ choose_ptr = DIAGRAM(
         "q2": dict(x=.37, y=.30, w=.26, h=.16, style="dark", label="Across threads?"),
         "rc": dict(x=.12, y=.62, w=.30, h=.16, style="tint", label="Rc<T>\n+ RefCell<T> to mutate"),
         "arc": dict(x=.58, y=.62, w=.40, h=.16, style="tint", label="Arc<T>\n+ Mutex / RwLock / atomics"),
-        "weak": dict(x=.27, y=.86, w=.46, h=.13, style="outline", label="Cycles or back-pointers? → Weak<T>"),
+        "weak": dict(x=.20, y=.86, w=.60, h=.13, style="outline", label="Cycles or back-pointers? → Weak<T>"),
     },
-    edges=[("q1", "box", "no"), ("q1", "q2", "yes"), ("q2", "rc", "no"), ("q2", "arc", "yes")],
+    edges=[("q1", "box", "no"), ("q1", "q2", "yes"), ("q2", "rc", "no", {"at": (.335, .53)}), ("q2", "arc", "yes", {"at": (.685, .53)})],
 )
 
 POSTER = Poster(

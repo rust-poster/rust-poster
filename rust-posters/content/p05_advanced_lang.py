@@ -1,15 +1,18 @@
 from .common import *
 
 future_poll = DIAGRAM(
-    300,
+    400,
     nodes={
-        "exec": dict(x=.01, y=.30, w=.24, h=.40, style="dark", label="Executor\n(tokio, smol, …)"),
-        "fut": dict(x=.38, y=.30, w=.24, h=.40, style="accent", label="Future\npoll(Pin<&mut Self>, &mut Context)"),
-        "io": dict(x=.75, y=.30, w=.24, h=.40, style="tint", label="Event source\nsocket, timer, channel"),
+        "exec": dict(x=.01, y=.06, w=.27, h=.26, style="dark", label="Executor\n(tokio, smol, …)"),
+        "fut": dict(x=.57, y=.06, w=.42, h=.26, style="accent", label="Future\npoll(Pin<&mut Self>,\n&mut Context)"),
+        "io": dict(x=.31, y=.56, w=.38, h=.20, style="tint", label="Event source\nsocket, timer, channel"),
     },
-    edges=[("exec", "fut", "poll()"), ("fut", "io", "register waker")],
-    labels=[(.5, .15, "Poll::Pending → task parked;  waker.wake() → executor polls again;  Poll::Ready(v) → done", {"anchor": "middle"}),
-            (.5, .92, "async fn / async {} blocks compile to state machines that implement Future", {"anchor": "middle"})],
+    edges=[("exec", "fut", "poll(cx)", {"start": (1, .35), "end": (0, .35), "side": 1}),
+           ("fut", "exec", "Pending / Ready(v)", {"start": (0, .65), "end": (1, .65), "side": -1}),
+           ("fut", "io", "registers waker", {"start": (.65, 1), "end": (1, .5), "via": [(.843, .66)], "at": (.843, .46)}),
+           ("io", "exec", "waker.wake()", {"start": (0, .5), "end": (.5, 1), "via": [(.145, .66)], "at": (.145, .50)})],
+    labels=[(.5, .88, "Pending: task parked until wake(), then polled again.  Ready(v): done", {"anchor": "middle"}),
+            (.5, .97, "async fn / async {} blocks compile to state machines that implement Future", {"anchor": "middle"})],
 )
 
 POSTER = Poster(

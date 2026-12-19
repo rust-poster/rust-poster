@@ -16,6 +16,7 @@ Inline markup inside any text:
 """
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -604,7 +605,16 @@ class DIAGRAM(Block):
                            style in {'accent','tint','outline','dark','muted','code'},
                            mono=bool)
     edges: list of (from, to, label|None, opts dict)
-      opts: dashed, color, both (double arrow), side ('auto'), curve
+      opts: dashed, color, both (double arrow)
+            start, end: (fx, fy) attachment point as a fraction of the node's box
+                        (default: where the centre-to-centre line leaves the box)
+            via:        [(x, y), …] way-points in block fractions, for routing round boxes
+            at:         (x, y) label centre in block fractions
+            side:       1 / -1 puts the label beside the line (1 = above or right), 0 = on it
+                        (default: on the line if enough of the arrow stays visible)
+
+    Edge labels are drawn after the boxes, so no box can cover them. Node text
+    that is too large for its box is shrunk to fit, with a build warning.
     """
 
     def __init__(self, height, nodes, edges=(), labels=(), size=0.9):
@@ -619,33 +629,55 @@ class DIAGRAM(Block):
         aid = f"arr{id(self) % 100000}"
         out.append(f'<defs><marker id="{aid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{7}" markerHeight="{7}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{INK2}"/></marker></defs>')
         boxes = {}
+        self.shrunk = {}  # node id -> factor, for the build warning
         for nid, n in self.nodes.items():
             x, y, bw, bh = n["x"] * w, n["y"] * H, n["w"] * w, n["h"] * H
             boxes[nid] = (x, y, bw, bh)
-        # edges first (under boxes)
+        # lines first (under the boxes); their labels are collected and drawn last
+        edge_labels = []
         for e in self.edges:
             a, b = e[0], e[1]
             lab = e[2] if len(e) > 2 else None
             opts = e[3] if len(e) > 3 else {}
-            ax, ay, aw, ah = boxes[a]
-            bx, by, bw_, bh_ = boxes[b]
-            p1 = (ax + aw / 2, ay + ah / 2)
-            p2 = (bx + bw_ / 2, by + bh_ / 2)
-            q1 = _clip(p1, p2, boxes[a], 4 * S)
-            q2 = _clip(p2, p1, boxes[b], 6 * S)
+            via = [(vx * w, vy * H) for vx, vy in opts.get("via", ())]
+            p1, p2 = (_port(boxes[k], opts.get(o)) for k, o in ((a, "start"), (b, "end")))
+            n1, n2 = (via[0], via[-1]) if via else (p2, p1)
+            q1 = _toward(p1, n1, 4 * S) if "start" in opts else _clip(p1, n1, boxes[a], 4 * S)
+            q2 = _toward(p2, n2, 6 * S) if "end" in opts else _clip(p2, n2, boxes[b], 6 * S)
             col = opts.get("color", INK2)
             dash = f' stroke-dasharray="{10 * S:.1f},{7 * S:.1f}"' if opts.get("dashed") else ""
             start = f' marker-start="url(#{aid})"' if opts.get("both") else ""
-            out.append(f'<line x1="{q1[0]:.2f}" y1="{q1[1]:.2f}" x2="{q2[0]:.2f}" y2="{q2[1]:.2f}" stroke="{col}" stroke-width="{2.4 * S:.2f}"{dash} marker-end="url(#{aid})"{start}/>')
+            attrs = f'stroke="{col}" stroke-width="{2.4 * S:.2f}"{dash} marker-end="url(#{aid})"{start}/>'
+            if via:
+                pts = " ".join(f"{px:.2f},{py:.2f}" for px, py in (q1, *via, q2))
+                out.append(f'<polyline points="{pts}" fill="none" {attrs}')
+            else:
+                out.append(f'<line x1="{q1[0]:.2f}" y1="{q1[1]:.2f}" x2="{q2[0]:.2f}" y2="{q2[1]:.2f}" {attrs}')
             if lab:
-                mx, my = (q1[0] + q2[0]) / 2, (q1[1] + q2[1]) / 2
                 ls = size * 0.82
                 lines = lab.split("\n")
                 lw = max(tw(l, "sans-sb", ls) for l in lines) + 10 * S
                 lhh = ls * 1.25
-                out.append(f'<rect x="{mx - lw / 2:.2f}" y="{my - lhh * len(lines) / 2:.2f}" width="{lw:.2f}" height="{lhh * len(lines):.2f}" rx="{4 * S:.1f}" fill="{PAPER}" stroke="{RULE}" stroke-width="{S:.2f}"/>')
+                lh_ = lhh * len(lines)
+                if "at" in opts:
+                    mx, my = opts["at"][0] * w, opts["at"][1] * H
+                else:
+                    mx, my = (q1[0] + q2[0]) / 2, (q1[1] + q2[1]) / 2
+                    dx, dy = q2[0] - q1[0], q2[1] - q1[1]
+                    dist = math.hypot(dx, dy) or 1
+                    ux, uy = abs(dx) / dist, abs(dy) / dist
+                    covered = min(lw / ux if ux else dist, lh_ / uy if uy else dist)
+                    side = opts.get("side", 0 if dist - covered > 70 * S else 1)
+                    if side:
+                        # unit normal, pointing up (or right, for vertical lines)
+                        nx, ny = dy / dist, -dx / dist
+                        if ny > 1e-6 or (abs(ny) <= 1e-6 and nx < 0):
+                            nx, ny = -nx, -ny
+                        off = (abs(nx) * lw + abs(ny) * lh_) / 2 + 11 * S
+                        mx, my = mx + side * nx * off, my + side * ny * off
+                edge_labels.append(f'<rect x="{mx - lw / 2:.2f}" y="{my - lh_ / 2:.2f}" width="{lw:.2f}" height="{lh_:.2f}" rx="{4 * S:.1f}" fill="{PAPER}" stroke="{RULE}" stroke-width="{S:.2f}"/>')
                 for i, l in enumerate(lines):
-                    out.append(text_el(mx, baseline(my - lhh * len(lines) / 2 + i * lhh, lhh, ls), l, "sans-sb", ls, INK2, "middle"))
+                    edge_labels.append(text_el(mx, baseline(my - lh_ / 2 + i * lhh, lhh, ls), l, "sans-sb", ls, INK2, "middle"))
         for nid, n in self.nodes.items():
             x, y, bw, bh = boxes[nid]
             style = n.get("style", "tint")
@@ -663,6 +695,12 @@ class DIAGRAM(Block):
                 out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{bw:.2f}" height="{bh:.2f}" rx="{n.get("r", 8) * S:.2f}" fill="{fill}" stroke="{stroke}" stroke-width="{2 * S:.2f}"{dash}/>')
             lines = n.get("label", "").split("\n")
             fs = size * n.get("fs", 1.0)
+            fam = "mono" if n.get("mono") else "sans"
+            need_w = max(tw(l, fam if i else fam + "-b", fs * 0.88 if i else fs) for i, l in enumerate(lines))
+            fit = min(1.0, (bw - 16 * S) / max(need_w, 1), (bh - 8 * S) / (fs * 1.25 * len(lines)))
+            if fit < 1:
+                self.shrunk[nid] = fit
+                fs *= fit
             lhh = fs * 1.25
             ty = y + bh / 2 - lhh * len(lines) / 2
             align = n.get("align", "middle")
@@ -677,6 +715,7 @@ class DIAGRAM(Block):
                     out.append(text_el(x + 10 * S, baseline(ty + i * lhh, lhh, s_), l, key, s_, tc))
                 else:
                     out.append(text_el(x + bw / 2, baseline(ty + i * lhh, lhh, s_), l, key, s_, tc, "middle"))
+        out.extend(edge_labels)
         for lb in self.labels:
             # free labels: (x, y, text, opts)
             x, y, t = lb[0] * w, lb[1] * H, lb[2]
@@ -685,6 +724,18 @@ class DIAGRAM(Block):
             key = o.get("font", "sans-sb")
             out.append(text_el(x, y, t, key, fs, o.get("color", MUTED), o.get("anchor")))
         return H, "".join(out)
+
+
+def _port(box, frac):
+    """Point at fraction (fx, fy) of a box; its centre if frac is None."""
+    fx, fy = frac or (0.5, 0.5)
+    return box[0] + fx * box[2], box[1] + fy * box[3]
+
+
+def _toward(p, q, dist):
+    """Point `dist` away from p in the direction of q."""
+    d = math.hypot(q[0] - p[0], q[1] - p[1]) or 1
+    return p[0] + (q[0] - p[0]) * dist / d, p[1] + (q[1] - p[1]) * dist / d
 
 
 def _clip(p, q, box, pad):
@@ -876,6 +927,9 @@ def layout_poster(p: Poster, series):
         for b in c.blocks:
             if isinstance(b, CODE) and b.ratio < 0.66:
                 print(f"   ! small code ({b.ratio:.2f}) in card {c.title!r}: {b.code.splitlines()[0][:50]!r}")
+            if isinstance(b, DIAGRAM):
+                for nid, fit in b.shrunk.items():
+                    print(f"   ! diagram text shrunk to {fit:.2f} to fit box {nid!r} in card {c.title!r}")
     _justify(placed, p.cols, avail, gap)
     # stretch the bottom card of every column to the bottom edge
     for item in placed:

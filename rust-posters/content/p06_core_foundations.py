@@ -8,9 +8,11 @@ conv = DIAGRAM(
         "val": dict(x=.37, y=.02, w=.26, h=.24, style="tint", label="T", mono=True),
         "oe": dict(x=.37, y=.74, w=.26, h=.24, style="tint", label="Option<E>", mono=True),
     },
-    edges=[("opt", "res", "ok_or(e) / ok_or_else(f)"), ("res", "opt", None),
-           ("opt", "val", "unwrap_or · ?"), ("res", "val", "unwrap_or · ?"), ("res", "oe", ".err()")],
-    labels=[(.5, .62, ".ok()  ←", {"anchor": "middle", "font": "mono-b", "color": "#4a433d"})],
+    edges=[("opt", "res", "ok_or(e) / ok_or_else(f)", {"start": (1, .35), "end": (0, .35), "side": 1}),
+           ("res", "opt", ".ok()", {"start": (0, .65), "end": (1, .65), "side": -1}),
+           ("opt", "val", "unwrap_or · ?", {"start": (.5, 0), "end": (0, .5), "at": (.16, .13)}),
+           ("res", "val", "unwrap_or · ?", {"start": (.5, 0), "end": (1, .5), "at": (.84, .13)}),
+           ("res", "oe", ".err()", {"start": (.5, 1), "end": (1, .5), "at": (.80, .87)})],
 )
 
 POSTER = Poster(

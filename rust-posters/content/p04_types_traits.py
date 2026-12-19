@@ -5,20 +5,21 @@ vtable = DIAGRAM(
     nodes={
         "fat_d": dict(x=.02, y=.30, w=.16, h=.24, style="dark", label="data", mono=True),
         "fat_v": dict(x=.18, y=.30, w=.16, h=.24, style="dark", label="vtable", mono=True),
-        "obj": dict(x=.44, y=.04, w=.22, h=.30, style="code", label="Circle { r: 2.0 }", mono=True),
+        "obj": dict(x=.44, y=.04, w=.36, h=.30, style="code", label="Circle { r: 2.0 }", mono=True),
         "vt": dict(x=.44, y=.46, w=.54, h=.50, style="tint", align="start",
                    label="vtable for <Circle as Shape>\ndrop_in_place · size · align\nShape::area  → Circle::area\nShape::name  → Circle::name", mono=True),
     },
-    edges=[("fat_d", "obj"), ("fat_v", "vt")],
-    labels=[(.02, .2, "&dyn Shape  (16 bytes)", {"font": "mono-b", "color": "#231f1c"})],
+    edges=[("fat_d", "obj", None, {"start": (.5, 0), "end": (0, .4)}),
+           ("fat_v", "vt", None, {"start": (1, .6), "end": (0, .3)})],
+    labels=[(.02, .64, "&dyn Shape  (16 bytes)", {"font": "mono-b", "color": "#231f1c"})],
 )
 
 fn_traits = DIAGRAM(
     250,
     nodes={
-        "once": dict(x=.01, y=.08, w=.26, h=.84, style="tint", label="FnOnce\ncall(self)\nmay consume captures\ncallable at least once"),
-        "mut": dict(x=.37, y=.08, w=.26, h=.84, style="outline", label="FnMut\ncall(&mut self)\nmay mutate captures\ncallable many times"),
-        "fn": dict(x=.73, y=.08, w=.26, h=.84, style="accent", label="Fn\ncall(&self)\nreads captures only\nshareable, concurrent"),
+        "once": dict(x=.01, y=.08, w=.28, h=.84, fs=.92, style="tint", label="FnOnce\ncall(self)\nmay consume captures\ncallable at least once"),
+        "mut": dict(x=.36, y=.08, w=.28, h=.84, fs=.92, style="outline", label="FnMut\ncall(&mut self)\nmay mutate captures\ncallable many times"),
+        "fn": dict(x=.71, y=.08, w=.28, h=.84, fs=.92, style="accent", label="Fn\ncall(&self)\nreads captures only\nshareable, concurrent"),
     },
     edges=[("fn", "mut", "is a"), ("mut", "once", "is a")],
 )
