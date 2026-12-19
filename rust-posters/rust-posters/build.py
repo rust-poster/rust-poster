@@ -56,6 +56,21 @@ def convert(svg: Path, out: Path, fmt: str, dpi: int, env):
     subprocess.run(cmd, check=True, env=env)
 
 
+def tag_pdf(path: Path, title: str, meta):
+    """Record the CC0 dedication in the PDF document info."""
+    from pypdf import PdfReader, PdfWriter
+    r = PdfReader(str(path))
+    w = PdfWriter(clone_from=r)
+    w.add_metadata({
+        "/Title": title,
+        "/Subject": meta["series"],
+        "/Keywords": "Rust; standard library; poster; CC0; public domain",
+        "/Rights": meta["license"]["text"],
+        "/License": meta["license"]["url"],
+    })
+    w.write(str(path))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma-separated sheet numbers, e.g. 1,2,15")
@@ -96,6 +111,7 @@ def main():
         svg.write_text(svg_text, encoding="utf-8")
         if "pdf" in formats:
             convert(svg, out / "pdf" / f"{stem}.pdf", "pdf", a.dpi, env)
+            tag_pdf(out / "pdf" / f"{stem}.pdf", f"Sheet {p.number:02d}: {p.title}", META)
         if "png" in formats:
             convert(svg, out / "png" / f"{stem}.png", "png", a.dpi, env)
         print(f"sheet {p.number:02d} {p.title!r}: scale {S:.3f}, {time.time() - t0:.1f}s")
@@ -106,6 +122,7 @@ def main():
         for pdf in sorted((out / "pdf").glob("rust-poster-*.pdf")):
             w.append(str(pdf))
         w.write(str(out / "rust-posters-all-sheets.pdf"))
+        tag_pdf(out / "rust-posters-all-sheets.pdf", META["series"] + " (all sheets)", META)
         print("combined PDF written")
 
 

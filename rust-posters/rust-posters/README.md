@@ -61,6 +61,14 @@ python3 build.py --out /tmp/posters   # different output folder
 
 To change content, edit the relevant `content/pNN_*.py` file and rebuild. The layout reflows automatically. If a code line is too long for its column, the code font shrinks and the build prints a `small code` warning.
 
+## License: CC0 1.0 Universal (public domain)
+
+To the extent possible under law, the author has waived all copyright and related or neighbouring rights to these posters and to this generator (scripts and content files). See `LICENSE` for the CC0 1.0 legal code. Anyone may copy, modify, print, distribute and use them for any purpose, including commercially, without asking permission or giving credit.
+
+Every sheet carries this notice in its footer. The SVGs also record it in RDF `<metadata>`, and the PDFs record it in their document info (`/Rights`, `/License`).
+
+**Exception:** the fonts in `fonts/` (and the subsets embedded in the PDFs) are not covered by CC0. They remain under the SIL Open Font License 1.1, which permits embedding them, redistributing them and using them commercially. See `fonts/OFL-*.txt`.
+
 ## Disclaimer
 
 This is an independent study aid, not an official Rust Project publication. Rust and the Rust logo are trademarks of the Rust Foundation. Always check details against https://doc.rust-lang.org.

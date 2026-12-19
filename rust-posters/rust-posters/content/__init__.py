@@ -27,4 +27,12 @@ META = {
                     "Set in Inter and JetBrains Mono (SIL Open Font License 1.1)."),
     "footer_right": ("Independent study aid, not an official Rust Project publication. Rust and the Rust logo are trademarks of the Rust Foundation.  "
                      "Authoritative docs: doc.rust-lang.org"),
+    "license": {
+        "badge": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "text": ("Public domain: to the extent possible under law, the author has dedicated these posters to the public domain "
+                 "under CC0 1.0 Universal. Anyone may copy, modify, print, distribute and use them, even commercially, without "
+                 "asking permission or giving credit.  creativecommons.org/publicdomain/zero/1.0  "
+                 "(Embedded Inter and JetBrains Mono fonts remain under the SIL OFL 1.1.)"),
+    },
 }

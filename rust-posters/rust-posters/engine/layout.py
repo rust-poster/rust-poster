@@ -780,7 +780,7 @@ PT = 72
 PW, PH = W_IN * PT, H_IN * PT
 MARGIN = 72
 HEADER_H = 470
-FOOTER_H = 120
+FOOTER_H = 152
 COLS = 5
 GUTTER = 34
 
@@ -917,6 +917,13 @@ def render_poster(p: Poster, series, meta):
                f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{W_IN}in" height="{H_IN}in" viewBox="0 0 {PW} {PH}">\n'
                f'<title>{escape(f"Sheet {p.number:02d}: {p.title}")}</title>\n'
                f'<desc>{escape(meta["series"])} — {escape(p.subtitle)}. {escape(meta["version_line"])}</desc>\n')
+    lic = meta["license"]
+    out.append(f'<metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" '
+               f'xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+               f'<cc:Work rdf:about=""><dc:title>{escape(p.title)}</dc:title>'
+               f'<dc:rights>{escape(lic["text"])}</dc:rights>'
+               f'<cc:license rdf:resource="{lic["url"]}"/></cc:Work>'
+               f'<cc:License rdf:about="{lic["url"]}"/></rdf:RDF></metadata>\n')
     out.append(f'<rect x="0" y="0" width="{PW}" height="{PH}" fill="{PAPER}"/>')
     # header band
     band_h = MARGIN + HEADER_H - 90
@@ -965,8 +972,17 @@ def render_poster(p: Poster, series, meta):
         while tw(lab, "sans-sb", fs) > tw_ - 16 and fs > 10:
             fs -= 0.5
         out.append(text_el(tx + tw_ / 2, fy + 4 + 22 + fs * 0.36, lab, "sans-b" if cur else "sans-sb", fs, tc, "middle"))
-    out.append(text_el(MARGIN, fy + 90, meta["footer_left"], "sans", 21, MUTED))
-    out.append(text_el(PW - MARGIN, fy + 90, meta["footer_right"], "sans", 21, MUTED, "end"))
+    out.append(text_el(MARGIN, fy + 88, meta["footer_left"], "sans", 21, MUTED))
+    out.append(text_el(PW - MARGIN, fy + 88, meta["footer_right"], "sans", 21, MUTED, "end"))
+    # CC0 public-domain notice
+    lic = meta["license"]
+    py = fy + 104
+    pill = lic["badge"]
+    pw_ = tw(pill, "sans-b", 20) + 28
+    out.append(f'<g id="license"><rect x="{MARGIN}" y="{py}" width="{pw_:.2f}" height="30" rx="15" fill="{INK}"/>')
+    out.append(text_el(MARGIN + pw_ / 2, py + 15 + 20 * 0.36, pill, "sans-b", 20, WHITE, "middle"))
+    out.append(text_el(MARGIN + pw_ + 16, py + 15 + 21 * 0.36, lic["text"], "sans-sb", 21, INK2))
+    out.append("</g>")
     out.append("</g>")
     out.append("</svg>\n")
     return "".join(out), S
